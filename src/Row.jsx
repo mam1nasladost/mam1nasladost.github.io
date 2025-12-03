@@ -1,42 +1,67 @@
-import {useSortable} from "@dnd-kit/react/sortable";
-import React from "react";
-import styled from "styled-components";
-import {SortableColumn} from "./assets/Column.jsx";
+import React from 'react';
+import { useSortable } from '@dnd-kit/react/sortable';
+import styled from 'styled-components';
 
-export const SortableRow = ({children, id, index}) => {
-    const {isDropTarget, ref} = useSortable({
-        id,
-        index,
-        type: 'row',
-        accept: ['item', 'row'],
+export function SortableRow({ id, index, children }) {
+    const { ref, isDragging, isDropTarget } = useSortable({
+        id,            // Number, id строки
+        index,         // индекс строки внутри column.row_ids
+        type: 'row',   // тип сущности
+        accept: ['task', 'row'], // внутрь row можно бросать только tasks
     });
 
     return (
-        <div ref={ref}>
+        <RowWrapper
+            ref={ref}
+            data-dragging={isDragging}
+            data-droptarget={isDropTarget}
+        >
             {children}
-        </div>
-    )
+        </RowWrapper>
+    );
 }
 
-export function Row({children, id, index}) {
-    return(
-        <SortableRow key={id} id={id} index={index}>
-            <Container>
-                {children}
-            </Container>
+export function Row({ id, index, columnId, title, children }) {
+    return (
+        <SortableRow id={id} index={index} columnId={columnId}>
+            <RowContainer>
+                <RowHeader>{title}</RowHeader>
+                <RowTasks>{children}</RowTasks>
+            </RowContainer>
         </SortableRow>
-    )
+    );
 }
 
-const Container = styled.div`
+const RowWrapper = styled.div`
+  margin-top: 8px;
+
+  //&[data-droptarget='true'] > div {
+  //  outline: 2px solid rgba(0, 128, 255, 0.5);
+  //}
+
+  &[data-dragging='true'] {
+    opacity: 0.7;
+  }
+`;
+
+const RowContainer = styled.div`
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(0,0,0,0.04);
+`;
+
+const RowHeader = styled.div`
+  font-size: 13px;
+  font-weight: 600;
+  font-family: Helvetica, Arial, sans-serif;
+`;
+
+const RowTasks = styled.div`
     display: flex;
     flex-direction: row;
-    gap: 10px;
-    padding: 10px;
-    min-width: 150px;
-    min-height: 80px;
-    background-color: rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
-    font-family: Helvetica;
-`
+    gap: 6px;
+`;

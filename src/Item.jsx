@@ -1,25 +1,46 @@
 import React from 'react';
-import {useSortable} from '@dnd-kit/react/sortable';
-import styled from "styled-components";
+import { useSortable } from '@dnd-kit/react/sortable';
+import styled from 'styled-components';
 
-export function Item({ id, index, container, name }) {
+export function SortableTask({ id, index, containerId, children }) {
     const { ref, isDragging } = useSortable({
-        id,
-        index,
-        type: 'item',
-        accept: 'item',
-        group: container,
+        id,             // Number
+        index,          // позиция внутри контейнера
+        type: 'task',   // тип сущности
+        accept: 'task', // таск можно кидать только в такие же области
+        group: containerId, // id контейнера (column или row), откуда таск тащим
     });
 
     return (
-        <button ref={ref} data-dragging={isDragging}>
-            <Name>{name ?? id}</Name>
-        </button>
+        <TaskButton ref={ref} data-dragging={isDragging}>
+            {children}
+        </TaskButton>
     );
 }
 
+export function Task({ id, index, containerId, name }) {
+    return (
+        <SortableTask id={id} index={index} containerId={containerId}>
+            <TaskName>{name ?? String(id)}</TaskName>
+        </SortableTask>
+    );
+}
 
-const Name = styled.span`
-    font-weight: lighter;
-    font-family: Helvetica;
+const TaskButton = styled.button`
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,0,0,0.15);
+    background: white;
+    cursor: grab;
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 14px;
+
+    &[data-dragging='true'] {
+        opacity: 0.6;
+        cursor: grabbing;
+    }
+`;
+
+const TaskName = styled.span`
+  font-weight: 400;
 `;
