@@ -192,6 +192,8 @@ function getNextId(state) {
 
 export default function App() {
     const [state, setState] = useState(initialState);
+    const [blockTaskAccept, setBlockTaskAccept] = useState(false);
+    const [blockRowAccept, setBlockRowAccept] = useState(false); // если нужно и для row
     const { columnOrder } = state;
 
     function handleAddColumn() {
@@ -261,13 +263,58 @@ export default function App() {
     async function handleDragOver(event) {
         const { source, target } = event.operation;
 
-        if (event.canceled || !source || !target) return;
+        if (event.canceled || !source || !target) {
+            setBlockTaskAccept(false);
+            setBlockRowAccept(false);
+            return;
+        }
+
+        const { type: sType, id: sId } = source;
+        const { type: tType, id: tId } = target;
+
+        // === ЛОГИКА ДЛЯ TASK ===
+        if (sType === 'task') {
+            const from = findTaskContainer(state, sId); // { containerType, containerId }
+            let to = null;
+
+            if (tType === 'task') {
+                to = findTaskContainer(state, tId);
+            } else if (tType === 'row') {
+                to = { containerType: 'row', containerId: tId };
+            } else if (tType === 'column') {
+                to = { containerType: 'column', containerId: tId };
+            }
+
+            const isCrossContainer =
+                !!from &&
+                !!to &&
+                (from.containerType !== to.containerType ||
+                    from.containerId   !== to.containerId);
+
+            if (isCrossContainer) {
+                if (!blockTaskAccept) setBlockTaskAccept(true);
+            } else {
+                if (blockTaskAccept) setBlockTaskAccept(false);
+            }
+        }
+
+        // === ЛОГИКА ДЛЯ ROW (по аналогии) ===
+        if (sType === 'row') {
+            const from = findRowContainer(state, sId); // допустим { columnId }
+            const to   = { columnId: tId };            // tType === 'column'
+
+            const isCrossColumn =
+                !!from &&
+                from.columnId !== to.columnId;
+
+            if (isCrossColumn) {
+                if (!blockRowAccept) setBlockRowAccept(true);
+            } else {
+                if (blockRowAccept) setBlockRowAccept(false);
+            }
+        }
 
         setState((prev) => {
-            const { type: sType, id: sId} = source;
-            const { type: tType, id: tId} = target;
-
-            // === превью реордера колонок ===
             if (sType === 'column' && tType === 'column') {
                 if (sId === tId) return prev;
 
@@ -346,6 +393,8 @@ export default function App() {
     }
 
     async function handleDragEnd(event) {
+        setBlockTaskAccept(false);
+        setBlockRowAccept(false);
         const { source, target } = event.operation;
 
         if (event.canceled || !source || !target) return;
@@ -491,6 +540,7 @@ export default function App() {
                                             index={taskIndex}
                                             containerId={column.id}
                                             name={task.name}
+                                            blockTaskAccept={blockTaskAccept}
                                         />
                                     );
                                 })}
@@ -507,6 +557,7 @@ export default function App() {
                                             index={rowIndex}
                                             columnId={column.id}
                                             title={row.name}
+                                            blockRowAccept={blockRowAccept}
                                         >
                                             {row.task_ids.map((taskId, taskIndex) => {
                                                 const task = findTask(state, taskId);
@@ -519,6 +570,7 @@ export default function App() {
                                                         index={taskIndex}
                                                         containerId={row.id}
                                                         name={task.name}
+                                                        blockTaskAccept={blockTaskAccept}
                                                     />
                                                 );
                                             })}

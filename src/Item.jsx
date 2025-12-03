@@ -2,13 +2,14 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/react/sortable';
 import styled from 'styled-components';
 
-export function SortableTask({ id, index, containerId, children }) {
+export function SortableTask({ id, index, containerId, children, blockTaskAccept}) {
     const { ref, isDragging } = useSortable({
         id,             // Number
         index,          // позиция внутри контейнера
         type: 'task',   // тип сущности
         accept: 'task', // таск можно кидать только в такие же области
         group: containerId, // id контейнера (column или row), откуда таск тащим
+        disabled: blockTaskAccept,
     });
 
     return (
@@ -18,9 +19,9 @@ export function SortableTask({ id, index, containerId, children }) {
     );
 }
 
-export function Task({ id, index, containerId, name }) {
+export function Task({ id, index, containerId, name, blockTaskAccept}) {
     return (
-        <SortableTask id={id} index={index} containerId={containerId}>
+        <SortableTask id={id} index={index} containerId={containerId} blockTaskAccept={blockTaskAccept}>
             <TaskName>{name ?? String(id)}</TaskName>
         </SortableTask>
     );

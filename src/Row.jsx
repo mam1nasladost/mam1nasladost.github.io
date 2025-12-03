@@ -2,12 +2,13 @@ import React from 'react';
 import { useSortable } from '@dnd-kit/react/sortable';
 import styled from 'styled-components';
 
-export function SortableRow({ id, index, children }) {
+export function SortableRow({ id, index, children, blockRowAccept}) {
     const { ref, isDragging, isDropTarget } = useSortable({
         id,            // Number, id строки
         index,         // индекс строки внутри column.row_ids
         type: 'row',   // тип сущности
         accept: ['task', 'row'], // внутрь row можно бросать только tasks
+        disabled: blockRowAccept
     });
 
     return (
@@ -21,9 +22,9 @@ export function SortableRow({ id, index, children }) {
     );
 }
 
-export function Row({ id, index, columnId, title, children }) {
+export function Row({ id, index, columnId, title, children, blockRowAccept}) {
     return (
-        <SortableRow id={id} index={index} columnId={columnId}>
+        <SortableRow id={id} index={index} columnId={columnId} blockRowAccept={blockRowAccept}>
             <RowContainer>
                 <RowHeader>{title}</RowHeader>
                 <RowTasks>{children}</RowTasks>
